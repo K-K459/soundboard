@@ -3,60 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <!-- [HTML-001] iOSホーム画面追加時のフルスクリーン・ステータスバー設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Custom Soundboard - Level 5 ver5.5</title>
-  <link rel="stylesheet" href="soundboard_level5_ver5.5.css" />
-
+  <title>Custom Soundboard - Level 5 ver5.6 (Mobile & Background Play)</title>
+  <!-- [HTML-002] 見た目（デザイン・レイアウト）を決めるCSSファイルの読み込み -->
+  <link rel="stylesheet" href="soundboard_level5_ver5.6.css" />
 </head>
 <body>
+  <!-- ====================================================================== -->
+  <!-- [HTML-003] [1] アプリ上部ヘッダー（タイトル・バックアップ入出力・一時停止/再開/全停止・編集モード切替） -->
+  <!-- ====================================================================== -->
   <header class="app-header">
-    <h1>SOUNDBOARD <span class="badge-lv">LV.5 ver5.5</span></h1>
+    <h1>SOUNDBOARD <span class="badge-lv">LV.5 ver5.6</span></h1>
     <div class="header-controls">
-      <button id="export-backup-btn" class="btn-secondary" title="全データをJSONファイルとして書き出す">📤 保存</button>
-      <button id="import-backup-btn" class="btn-secondary" title="JSONファイルと現在のデータを賢くマージまたは上書きする">📥 読込・統合</button>
+      <button id="export-backup-btn" class="btn-secondary" title="全データ（カテゴリ・ボタン・音声）をJSONファイルとして書き出す">📤 保存</button>
+      <button id="import-backup-btn" class="btn-secondary" title="JSONファイルからデータを読み込んで復元・同期する">📥 読込</button>
+      <!-- [HTML-004] バックアップJSONファイル選択用の隠しinput（📥読込ボタンからJS経由で開く） -->
       <input type="file" id="import-file-input" accept=".json" class="hidden" />
+      <button id="pause-all-btn" class="btn-secondary" title="再生中の音をすべて一時停止">⏸ 一時停止</button>
+      <button id="resume-all-btn" class="btn-secondary" title="一時停止中の音をすべて再開">▶ 再開</button>
       <button id="stop-all-btn" class="btn-danger">■ 全停止</button>
       <button id="toggle-edit-btn" class="btn-secondary">⚙ 編集: OFF</button>
     </div>
   </header>
 
+  <!-- ====================================================================== -->
+  <!-- [HTML-005] [2] カテゴリ切り替えバー（タブ一覧はJSの renderCategories() で自動生成） -->
+  <!-- ====================================================================== -->
   <nav class="category-bar">
     <div id="category-tabs" class="category-tabs"></div>
     <button id="add-category-btn" class="btn-add-cat" title="カテゴリ追加">＋</button>
   </nav>
 
+  <!-- [HTML-006] 編集モードONのときだけ表示される操作ガイドバナー -->
   <div id="edit-mode-banner" class="edit-mode-banner hidden">
-    <span>⚙ 編集モード中：カテゴリ名変更・順番変更・詳細編集が可能です</span>
+    <span>⚙ 編集モード中：カテゴリは「✎」で名称変更・PCはD&amp;D・スマホは「◀ / ▶」で順番変更／ボードはD&amp;D・「◀ / ▶」で順番変更・タップで詳細編集</span>
   </div>
 
+  <!-- ====================================================================== -->
+  <!-- [HTML-007] [3] メイン盤面エリア（サウンドボタン一覧はJSの renderSounds() で自動生成） -->
+  <!-- ====================================================================== -->
   <main class="board-container">
     <div id="sound-grid" class="sound-grid"></div>
     <button id="open-add-modal-btn" class="add-sound-card">
       <span class="plus-icon">＋</span>
-      <span>音源を追加（動画・音声対応）</span>
+      <span>音源を追加</span>
     </button>
   </main>
 
+  <!-- ====================================================================== -->
+  <!-- [HTML-008] [4] モーダルウィンドウ：音源の新規追加・既存ボタンの詳細編集 -->
+  <!-- ====================================================================== -->
   <div id="sound-modal" class="modal hidden">
     <div class="modal-content">
+      <!-- [HTML-009] モーダル上部固定ヘッダー -->
       <div class="modal-header-sticky">
-        <h2 id="modal-title">音源を追加 <span class="ver-tag">ver5.5</span></h2>
+        <h2 id="modal-title">音源を追加 <span class="ver-tag">ver5.6</span></h2>
         <button type="button" id="close-modal-x-btn" class="btn-modal-close" aria-label="閉じる">✕</button>
       </div>
 
+      <!-- [HTML-010] モーダル中央スクロール領域（各種設定フォーム） -->
       <div class="modal-scroll-body">
+        <!-- [HTML-011] 音声ファイル選択（新規追加時のみ表示） -->
         <div class="form-group" id="file-input-group">
-          <label>音声 / 動画ファイル (MP3, WAV, M4A, MP4, MOV など)</label>
-          <input type="file" id="audio-file-input" accept="audio/*,video/*" />
-          <div class="file-hint-text">※動画ファイルを選んだ場合、音声トラックが自動抽出されます</div>
+          <label>音声ファイル (MP3 / WAV / M4A)</label>
+          <input type="file" id="audio-file-input" accept="audio/*" />
         </div>
 
+        <!-- [HTML-012] ボタン表示名 -->
         <div class="form-group">
           <label>ボタン名</label>
           <input type="text" id="btn-name-input" placeholder="例：デュエプレBGM / 変身ベルト" />
         </div>
 
+        <!-- [HTML-013] ボタン背景画像設定（任意） -->
         <div class="form-group">
           <label>ボタン画像（任意・PNG / JPG / GIF）</label>
           <div class="image-upload-row">
@@ -69,8 +90,9 @@
           </div>
         </div>
 
+        <!-- [HTML-014] ボタン背景色・プリセット選択 -->
         <div class="form-group">
-          <label>ボタンの色（ベース色）</label>
+          <label>ボタンの色（画像未設定時 / ベース色）</label>
           <div class="color-picker-row">
             <input type="color" id="btn-color-input" value="#d32f2f" />
             <div class="color-presets">
@@ -84,11 +106,13 @@
           </div>
         </div>
 
+        <!-- [HTML-015] 音量スライダー（0%〜150%） -->
         <div class="form-group">
           <label>音量: <span id="volume-label">100</span>%</label>
           <input type="range" id="btn-volume-input" min="0" max="150" value="100" />
         </div>
 
+        <!-- [HTML-016] 再生モード（通常 / 単一ループ / スマートSP変調）＆波形エディタ -->
         <fieldset class="form-fieldset">
           <legend>再生モード ＆ マルチSP・フェーズ設定</legend>
           
@@ -101,6 +125,7 @@
             </select>
           </div>
 
+          <!-- [HTML-017] 単一ループ選択時のみ表示される設定エリア -->
           <div class="hidden" id="single-loop-box">
             <div class="form-group checkbox-group">
               <label>
@@ -132,9 +157,11 @@
             </div>
           </div>
 
+          <!-- [HTML-018] スマートSP変調選択時のみ表示されるフェーズ＆SP管理エリア -->
           <div class="hidden" id="seamless-phases-box">
             <div class="seamless-info-text">
-              ※各フェーズごとに個別の「再生範囲」と「ループ範囲」を設定できます。
+              ※各フェーズごとに個別の「再生範囲（切抜開始〜切抜終了）」と「ループ範囲（部分ループ）」を設定できます。<br />
+              ※最終ループ突入後：ボードを1回押すとループ解除（末尾で自動終了）、2回押すと即停止します。右上の「⚡⏭」ボタンでSPを強制発火して次へ進めます。
             </div>
             
             <div class="phase-toolbar">
@@ -152,7 +179,7 @@
                 <div class="sub-title">フェーズ再生範囲（切り出し範囲）</div>
                 <div class="range-inputs-row">
                   <div class="time-control-box">
-                    <label class="tag-trim">切抜開始 (秒)</label>
+                    <label class="tag-trim">フェーズ切抜開始 (秒)</label>
                     <input type="number" id="phase-trim-start-input" step="0.01" min="0" value="0.00" />
                     <div class="nudge-btns">
                       <button type="button" class="btn-nudge" data-target="phaseTrimStart" data-delta="-0.1">-0.1</button>
@@ -162,7 +189,7 @@
                     </div>
                   </div>
                   <div class="time-control-box">
-                    <label class="tag-trim">切抜終了 (秒)</label>
+                    <label class="tag-trim">フェーズ切抜終了 (秒)</label>
                     <input type="number" id="phase-trim-end-input" step="0.01" min="0" value="0.00" />
                     <div class="nudge-btns">
                       <button type="button" class="btn-nudge" data-target="phaseTrimEnd" data-delta="-0.1">-0.1</button>
@@ -206,7 +233,7 @@
 
               <div class="sp-manager-box">
                 <div class="sp-manager-header">
-                  <span class="tag-sp">⚡ SP（切り替えポイント）一覧</span>
+                  <span class="tag-sp">⚡ SP（切り替えポイント）一覧・直接数値入力</span>
                   <button type="button" id="add-sp-btn" class="btn-mini btn-sp-add">＋ SP追加</button>
                 </div>
                 <div id="sp-list-container" class="sp-list-container"></div>
@@ -223,9 +250,17 @@
             </div>
           </div>
 
+          <!-- [HTML-019] 共通波形エディタ＆試聴コントロール -->
           <div class="waveform-editor-container" id="waveform-editor-container" style="margin-top: 10px;">
             <div class="waveform-header">
               <span>再生: <strong id="wave-current-time" class="live-time">0s</strong> / <strong id="wave-total-duration">0.00</strong>s</span>
+              <span class="legend-tags">
+                <span class="tag-trim">■切抜</span>
+                <span class="tag-start">■始</span>
+                <span class="tag-end">■終</span>
+                <span class="tag-sp">■SP</span>
+                <span class="tag-playhead">■再生バー</span>
+              </span>
             </div>
 
             <div class="wave-zoom-bar">
@@ -234,6 +269,7 @@
               <button type="button" id="wave-zoom-reset-btn" class="btn-mini btn-secondary">1x</button>
             </div>
 
+            <!-- [HTML-020] 音声波形が描画されるCanvas領域 -->
             <div class="canvas-viewport-frame" id="canvas-viewport-frame">
               <canvas id="waveform-canvas" width="520" height="135"></canvas>
               <div id="waveform-placeholder" class="waveform-placeholder">音声ファイルを選択すると波形が表示されます</div>
@@ -242,9 +278,10 @@
             <div class="wave-pan-bar hidden" id="wave-pan-bar">
               <span class="pan-label">↔ 表示位置:</span>
               <input type="range" id="wave-pan-slider" min="0" max="1" step="0.001" value="0" />
-              <button type="button" id="wave-center-playhead-btn" class="btn-mini btn-secondary">🎯 追従</button>
+              <button type="button" id="wave-center-playhead-btn" class="btn-mini btn-secondary" title="現在の再生バー位置へ表示を合わせる">🎯 追従</button>
             </div>
 
+            <!-- [HTML-021] 波形ドラッグ時の操作対象切り替えラジオボタン -->
             <div class="drag-mode-bar">
               <span>波形操作:</span>
               <label><input type="radio" name="drag-target" value="playhead" checked /> <span class="tag-playhead">再生バー</span></label>
@@ -257,7 +294,7 @@
             </div>
 
             <div class="sub-section-box" id="global-trim-box">
-              <div class="sub-title">全体トリミング範囲</div>
+              <div class="sub-title">全体トリミング（切り出し範囲）</div>
               <div class="range-inputs-row">
                 <div>
                   <label class="tag-trim">切抜開始 (秒)</label>
@@ -290,8 +327,12 @@
           </div>
         </fieldset>
 
+        <hr class="fieldset-divider" />
+
+        <!-- [HTML-022] 他音源との干渉・上書き停止ルール設定 -->
         <fieldset class="form-fieldset">
           <legend>上書きルール</legend>
+          
           <div class="form-group">
             <label>上書きモード</label>
             <select id="btn-overwrite-mode" class="form-select">
@@ -300,10 +341,12 @@
               <option value="conditional">条件付き上書き（指定した音だけ停止して再生）</option>
             </select>
           </div>
+
           <div class="form-group hidden" id="target-sound-group">
             <label>停止させる対象のボタン</label>
             <select id="btn-target-sound" class="form-select"></select>
           </div>
+
           <div class="form-group checkbox-group">
             <label>
               <input type="checkbox" id="btn-disable-overwrite" />
@@ -311,8 +354,35 @@
             </label>
           </div>
         </fieldset>
+
+        <!-- [HTML-022B] 一時停止（時止め）ルール設定（上書きルールと同様の個別設定・ver5.6追加） -->
+        <fieldset class="form-fieldset">
+          <legend>一時停止ルール</legend>
+
+          <div class="form-group">
+            <label>一時停止モード</label>
+            <select id="btn-pause-mode" class="form-select">
+              <option value="none">通常（他の一時停止を発動しない）</option>
+              <option value="all">全体一時停止（他の再生中の音をすべて一時停止）</option>
+              <option value="conditional">条件付き一時停止（指定した音だけ一時停止）</option>
+            </select>
+          </div>
+
+          <div class="form-group hidden" id="pause-target-sound-group">
+            <label>一時停止させる対象のボタン</label>
+            <select id="btn-pause-target-sound" class="form-select"></select>
+          </div>
+
+          <div class="form-group checkbox-group">
+            <label>
+              <input type="checkbox" id="btn-disable-pause" />
+              一時停止無効（他の一時停止発動の影響を受けない）
+            </label>
+          </div>
+        </fieldset>
       </div>
 
+      <!-- [HTML-023] モーダル下部固定アクションフッター（削除・キャンセル・保存） -->
       <div class="modal-actions-sticky">
         <button type="button" id="delete-sound-btn" class="btn-danger hidden">削除</button>
         <div class="right-actions">
@@ -323,32 +393,7 @@
     </div>
   </div>
 
-  <div id="import-mode-modal" class="modal hidden">
-    <div class="modal-content" style="max-width: 420px;">
-      <div class="modal-header-sticky">
-        <h2>📥 バックアップの読み込み方法</h2>
-      </div>
-      <div class="modal-scroll-body" style="text-align: center; padding: 20px;">
-        <p style="font-size: 0.9rem; color: #ddd; margin-bottom: 20px; line-height: 1.5;">
-          ファイルから読み込んだデータをどのように反映しますか？
-        </p>
-        <div style="display: flex; flex-direction: column; gap: 12px;">
-          <button type="button" id="import-merge-btn" class="btn-primary" style="padding: 12px; font-size: 0.95rem;">
-            🔗 スマート・マージ（追加・統合する）<br>
-            <span style="font-size: 0.75rem; font-weight: normal; color: #e0f7fa;">スマホとPCの新規ボタンをどちらも残して合体させます</span>
-          </button>
-          <button type="button" id="import-overwrite-btn" class="btn-danger" style="padding: 12px; font-size: 0.95rem;">
-            ⚠️ 完全上書きする<br>
-            <span style="font-size: 0.75rem; font-weight: normal; color: #ffcdd2;">現在のデータを消去し、ファイルの状態に完全に置き換えます</span>
-          </button>
-          <button type="button" id="import-cancel-btn" class="btn-secondary" style="padding: 10px;">
-            キャンセル
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="soundboard_level5_ver5.5.js"></script>
+  <!-- [HTML-024] 画面構築後に動き・音声制御のJavaScriptファイルを読み込む -->
+  <script src="soundboard_level5_ver5.6.js"></script>
 </body>
 </html>
